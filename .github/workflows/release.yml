@@ -13,13 +13,13 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -27,18 +27,23 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Typecheck frontend
+        run: pnpm run typecheck
+
       - name: Build frontend
         run: pnpm build
 
       - name: Package plugin zip
         run: |
+          test -f dist/index.js
           PLUGIN=decky-ollama
           mkdir -p "$PLUGIN"
           cp -r dist main.py plugin.json package.json "$PLUGIN/"
           zip -r "${PLUGIN}.zip" "$PLUGIN"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: decky-ollama.zip
           generate_release_notes: true
+          fail_on_unmatched_files: true
